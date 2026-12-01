@@ -1,0 +1,78 @@
+/* Styles for the whole job tracker page. */
+:root {
+  --bg: #eef1f4;
+  --panel: #ffffff;
+  --ink: #1b2430;
+  --muted: #5d6b7c;
+  --line: #d5dce4;
+  --accent: #2b4fd8;
+  --applied: #5b7fa6;
+  --interview: #d89a1c;
+  --offer: #2f9e6b;
+  --rejected: #b8586a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+.page { max-width: 1000px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+h1 { font-size: 2rem; letter-spacing: -0.02em; margin: 0 0 1.5rem; }
+h2 { font-size: 1.1rem; margin: 0 0 1rem; }
+h3 { font-size: 1.1rem; margin: 0; }
+
+.layout { display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 800px) {
+  .layout { grid-template-columns: 320px 1fr; }
+  .panel { position: sticky; top: 1rem; }
+}
+.panel, .item {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1.25rem;
+}
+
+form { display: grid; gap: 0.75rem; }
+label { display: grid; gap: 0.25rem; font-size: 0.875rem; color: var(--muted); }
+input, select, textarea {
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+button {
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { color: var(--rejected); }
+button:disabled { opacity: 0.6; cursor: default; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* The coloured left edge shows each application's status. */
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.item { border-left: 6px solid var(--applied); }
+.item.Interview { border-left-color: var(--interview); }
+.item.Offer { border-left-color: var(--offer); }
+.item.Rejected { border-left-color: var(--rejected); }
+
+.meta { margin: 0; color: var(--muted); font-size: 0.875rem; }
+.notes { margin: 0.5rem 0 0; white-space: pre-wrap; }
+.actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.error { margin: 0; padding: 0.5rem 0.75rem; border-radius: 4px; color: var(--rejected); background: #fbeff1; }
+.empty { color: var(--muted); }
