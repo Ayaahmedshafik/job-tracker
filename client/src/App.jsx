@@ -1,80 +1,28 @@
-// The single page: connects the form, status filter and list to the API.
+// Decides what to show: the login/register page, or the tracker when logged in.
 import { useEffect, useState } from "react";
-import {
-  getApplications,
-  createApplication,
-  updateApplication,
-  deleteApplication,
-} from "./api.js";
-import ApplicationForm from "./components/ApplicationForm.jsx";
-import StatusFilter from "./components/StatusFilter.jsx";
-import ApplicationList from "./components/ApplicationList.jsx";
+import { getMe, getToken, clearToken } from "./api.js";
+import AuthForm from "./components/AuthForm.jsx";
+import Tracker from "./Tracker.jsx";
 
 export default function App() {
-  const [applications, setApplications] = useState([]);
-  const [filter, setFilter] = useState("All");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [user, setUser] = useState(null);
+  const [checking, setChecking] = useState(Boolean(getToken()));
 
-  async function loadApplications() {
-    try {
-      setError("");
-      setApplications(await getApplications(filter));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // Reload whenever the selected filter changes.
+  // If a token is saved from last time, ask the server who it belongs to.
   useEffect(() => {
-    loadApplications();
-  }, [filter]);
+    if (!getToken()) return;
+    getMe()
+      .then(setUser)
+      .catch(() => clearToken())
+      .finally(() => setChecking(false));
+  }, []);
 
-  // The form shows its own errors, so add and update let errors pass through.
-  async function handleAdd(payload) {
-    await createApplication(payload);
-    await loadApplications();
+  function handleLogout() {
+    clearToken();
+    setUser(null);
   }
 
-  async function handleUpdate(id, payload) {
-    await updateApplication(id, payload);
-    await loadApplications();
-  }
-
-  async function handleDelete(id) {
-    try {
-      await deleteApplication(id);
-      await loadApplications();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
-  return (
-    <main className="page">
-      <h1>Job tracker</h1>
-      <div className="layout">
-        <section className="panel">
-          <h2>Add application</h2>
-          <ApplicationForm submitLabel="Add application" onSubmit={handleAdd} />
-        </section>
-        <section>
-          <StatusFilter current={filter} onChange={setFilter} />
-          {error && <p className="error">{error}</p>}
-          {loading ? (
-            <p className="empty">Loading…</p>
-          ) : (
-            <ApplicationList
-              applications={applications}
-              filter={filter}
-              onUpdate={handleUpdate}
-              onDelete={handleDelete}
-            />
-          )}
-        </section>
-      </div>
-    </main>
-  );
+  if (checking) return <main className="page"><p className="empty">Loading…</p></main>;
+  if (!user) return <AuthForm onAuth={setUser} />;
+  return <Tracker user={user} onLogout={handleLogout} />;
 }

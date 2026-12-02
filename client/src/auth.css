@@ -1,0 +1,22 @@
+/* Extra styles for the login page and the top bar. */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.auth-page {
+  max-width: 420px;
+  margin: 0 auto;
+}
+.auth-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

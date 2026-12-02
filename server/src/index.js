@@ -2,17 +2,24 @@
 import "dotenv/config";
 import express from "express";
 import { connectDb } from "./db.js";
+import authRoutes from "./routes/auth.js";
 import applicationRoutes from "./routes/applications.js";
 
-const { PORT = 5001, MONGODB_URI } = process.env;
+const { PORT = 5001, MONGODB_URI, JWT_SECRET } = process.env;
 
 if (!MONGODB_URI) {
   console.error("Missing MONGODB_URI. Copy .env.example to .env and set it.");
   process.exit(1);
 }
 
+if (!JWT_SECRET || JWT_SECRET.length < 16) {
+  console.error("Missing JWT_SECRET (at least 16 characters). Add it to server/.env.");
+  process.exit(1);
+}
+
 const app = express();
 app.use(express.json());
+app.use("/api/auth", authRoutes);
 app.use("/api/applications", applicationRoutes);
 
 // Any other /api path is a 404.
